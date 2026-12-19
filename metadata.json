@@ -1,0 +1,6 @@
+{
+  "name": "QR Xerox",
+  "description": "Multi-shop digital Xerox and printing platform with unique shop QR codes, PDF management, automatic page counting, counter payment workflow, order tracking, and shop/admin dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

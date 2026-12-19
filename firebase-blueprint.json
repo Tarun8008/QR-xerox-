@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated platform user profile with private metadata isolated per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["CUSTOMER", "SHOP_OWNER"] },
+        "photoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Shop": {
+      "title": "Xerox Shop",
+      "description": "Public Xerox shop catalog record. Never stores private owner mobile numbers.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "shopName": { "type": "string" },
+        "slug": { "type": "string" },
+        "qrCodeToken": { "type": "string" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "description": { "type": "string" },
+        "collectionInstructions": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "DEACTIVATED", "SUSPENDED", "REJECTED"] },
+        "bwSingleRate": { "type": "number" },
+        "colorSingleRate": { "type": "number" },
+        "bwDoubleRate": { "type": "number" },
+        "colorDoubleRate": { "type": "number" },
+        "a3Multiplier": { "type": "number" },
+        "legalMultiplier": { "type": "number" },
+        "staplingRate": { "type": "number" },
+        "spiralBindingRate": { "type": "number" },
+        "laminationRate": { "type": "number" },
+        "services": { "type": "array" },
+        "paperSizes": { "type": "array" },
+        "maxUploadMb": { "type": "number" },
+        "retentionHours": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerName", "shopName", "slug", "qrCodeToken", "address", "city", "pinCode", "status", "bwSingleRate", "colorSingleRate", "bwDoubleRate", "colorDoubleRate", "services", "paperSizes", "maxUploadMb", "retentionHours", "createdAt", "updatedAt"]
+    },
+    "ShopPrivateInfo": {
+      "title": "Shop Private Settings",
+      "description": "Private shop owner contact details never exposed on customer-facing pages.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "privateMobile": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "updatedAt"]
+    },
+    "PrintOrder": {
+      "title": "Print Order",
+      "description": "Customer printing order tied to a single shop with counter-only payment.",
+      "type": "object",
+      "properties": {
+        "orderCode": { "type": "string" },
+        "trackingToken": { "type": "string" },
+        "shopId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "shopAddress": { "type": "string" },
+        "shopOwnerUid": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "customerName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "PRINTING", "READY_FOR_COLLECTION", "COMPLETED", "REJECTED"] },
+        "colorMode": { "type": "string", "enum": ["BW", "COLOR"] },
+        "printSides": { "type": "string", "enum": ["SINGLE", "DOUBLE"] },
+        "paperSize": { "type": "string", "enum": ["A4", "A3", "LEGAL"] },
+        "stapling": { "type": "boolean" },
+        "spiralBinding": { "type": "boolean" },
+        "lamination": { "type": "boolean" },
+        "instructions": { "type": "string" },
+        "fileSummaries": { "type": "array" },
+        "totalPages": { "type": "number" },
+        "totalPrintablePages": { "type": "number" },
+        "totalPhysicalSheets": { "type": "number" },
+        "estimatedAmount": { "type": "number" },
+        "finalAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "PAID_AT_COUNTER"] },
+        "paymentMethod": { "type": "string", "enum": ["PAY_AT_SHOP"] },
+        "internalNotes": { "type": "string" },
+        "retentionHours": { "type": "number" },
+        "documentsPurged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderCode", "trackingToken", "shopId", "shopName", "shopAddress", "shopOwnerUid", "customerUid", "status", "colorMode", "printSides", "paperSize", "stapling", "spiralBinding", "lamination", "fileSummaries", "totalPages", "totalPrintablePages", "totalPhysicalSheets", "estimatedAmount", "finalAmount", "paymentStatus", "paymentMethod", "retentionHours", "documentsPurged", "createdAt", "updatedAt"]
+    },
+    "OrderHistoryEntry": {
+      "title": "Order Status History",
+      "description": "Immutable status transition entry under an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "shopOwnerUid": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "status": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerUid", "shopOwnerUid", "actorUid", "status", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "Notification",
+      "description": "User-scoped order and shop status notification.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "orderId": { "type": "string" },
+        "category": { "type": "string" },
+        "seen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "title", "message", "category", "seen", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Immutable platform audit log record.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetType", "targetId", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "Platform Settings",
+      "description": "Global platform configuration managed by administrators.",
+      "type": "object",
+      "properties": {
+        "defaultRetentionHours": { "type": "number" },
+        "maxUploadLimitMb": { "type": "number" },
+        "autoApproveShops": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultRetentionHours", "maxUploadLimitMb", "autoApproveShops", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Authenticated user profiles isolated per user."
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "Shop" },
+      "description": "Public Xerox shop catalog entries without private mobile numbers."
+    },
+    "/shops/{shopId}/private/{docId}": {
+      "schema": { "$ref": "ShopPrivateInfo" },
+      "description": "PII-isolated shop owner contact information."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "PrintOrder" },
+      "description": "Customer printing orders with strict customer/shop isolation."
+    },
+    "/orders/{orderId}/history/{historyId}": {
+      "schema": { "$ref": "OrderHistoryEntry" },
+      "description": "Immutable order status transition trail."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "NotificationItem" },
+      "description": "Per-user notifications."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "AuditLog" },
+      "description": "Append-only security and workflow audit logs."
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "PlatformSettings" },
+      "description": "Global platform configuration."
+    }
+  }
+}

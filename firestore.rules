@@ -1,0 +1,402 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'ktarun8009@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // --- VALIDATION HELPERS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.role in ['CUSTOMER', 'SHOP_OWNER'] &&
+             isOptionalString(data, 'email', 160) &&
+             isOptionalString(data, 'photoUrl', 500) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidShop(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+             data.shopName is string && data.shopName.size() >= 2 && data.shopName.size() <= 100 &&
+             data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$') &&
+             data.qrCodeToken is string && data.qrCodeToken.size() >= 6 && data.qrCodeToken.size() <= 64 &&
+             data.address is string && data.address.size() >= 4 && data.address.size() <= 240 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+             data.pinCode is string && data.pinCode.size() >= 4 && data.pinCode.size() <= 12 &&
+             isOptionalString(data, 'description', 400) &&
+             isOptionalString(data, 'collectionInstructions', 300) &&
+             data.status in ['PENDING', 'ACTIVE', 'DEACTIVATED', 'SUSPENDED', 'REJECTED'] &&
+             data.bwSingleRate is number && data.bwSingleRate >= 0 && data.bwSingleRate <= 500 &&
+             data.colorSingleRate is number && data.colorSingleRate >= 0 && data.colorSingleRate <= 1000 &&
+             data.bwDoubleRate is number && data.bwDoubleRate >= 0 && data.bwDoubleRate <= 1000 &&
+             data.colorDoubleRate is number && data.colorDoubleRate >= 0 && data.colorDoubleRate <= 2000 &&
+             (!('a3Multiplier' in data) || (data.a3Multiplier is number && data.a3Multiplier >= 1 && data.a3Multiplier <= 10)) &&
+             (!('legalMultiplier' in data) || (data.legalMultiplier is number && data.legalMultiplier >= 1 && data.legalMultiplier <= 10)) &&
+             (!('staplingRate' in data) || (data.staplingRate is number && data.staplingRate >= 0 && data.staplingRate <= 500)) &&
+             (!('spiralBindingRate' in data) || (data.spiralBindingRate is number && data.spiralBindingRate >= 0 && data.spiralBindingRate <= 1000)) &&
+             (!('laminationRate' in data) || (data.laminationRate is number && data.laminationRate >= 0 && data.laminationRate <= 1000)) &&
+             data.services is list && data.services.size() <= 12 && (data.services.size() == 0 || data.services[0] is string) &&
+             data.paperSizes is list && data.paperSizes.size() <= 8 && (data.paperSizes.size() == 0 || data.paperSizes[0] is string) &&
+             data.maxUploadMb is int && data.maxUploadMb >= 1 && data.maxUploadMb <= 200 &&
+             data.retentionHours is int && data.retentionHours >= 24 && data.retentionHours <= 168 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidShopPrivate(data) {
+      return data.ownerUid is string && data.ownerUid.size() <= 128 &&
+             isOptionalString(data, 'privateMobile', 24) &&
+             isOptionalString(data, 'ownerEmail', 160) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.orderCode is string && data.orderCode.size() >= 4 && data.orderCode.size() <= 32 &&
+             data.trackingToken is string && data.trackingToken.size() >= 8 && data.trackingToken.size() <= 64 &&
+             data.shopId is string && data.shopId.size() >= 1 && data.shopId.size() <= 128 &&
+             data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 100 &&
+             data.shopAddress is string && data.shopAddress.size() >= 1 && data.shopAddress.size() <= 240 &&
+             data.shopOwnerUid is string && data.shopOwnerUid.size() >= 1 && data.shopOwnerUid.size() <= 128 &&
+             data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128 &&
+             isOptionalString(data, 'customerName', 80) &&
+             data.status in ['PENDING', 'ACCEPTED', 'PRINTING', 'READY_FOR_COLLECTION', 'COMPLETED', 'REJECTED'] &&
+             data.colorMode in ['BW', 'COLOR'] &&
+             data.printSides in ['SINGLE', 'DOUBLE'] &&
+             data.paperSize in ['A4', 'A3', 'LEGAL'] &&
+             data.stapling is bool &&
+             data.spiralBinding is bool &&
+             data.lamination is bool &&
+             isOptionalString(data, 'instructions', 400) &&
+             data.fileSummaries is list && data.fileSummaries.size() >= 1 && data.fileSummaries.size() <= 30 &&
+             data.totalPages is int && data.totalPages >= 1 && data.totalPages <= 10000 &&
+             data.totalPrintablePages is int && data.totalPrintablePages >= 1 && data.totalPrintablePages <= 50000 &&
+             data.totalPhysicalSheets is int && data.totalPhysicalSheets >= 1 && data.totalPhysicalSheets <= 50000 &&
+             data.estimatedAmount is number && data.estimatedAmount >= 0 && data.estimatedAmount <= 1000000 &&
+             data.finalAmount is number && data.finalAmount >= 0 && data.finalAmount <= 1000000 &&
+             data.paymentStatus in ['UNPAID', 'PAID_AT_COUNTER'] &&
+             data.paymentMethod == 'PAY_AT_SHOP' &&
+             isOptionalString(data, 'internalNotes', 500) &&
+             data.retentionHours is int && data.retentionHours >= 24 && data.retentionHours <= 168 &&
+             data.documentsPurged is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHistoryEntry(data) {
+      return data.orderId is string && data.orderId.size() <= 128 &&
+             data.customerUid is string && data.customerUid.size() <= 128 &&
+             data.shopOwnerUid is string && data.shopOwnerUid.size() <= 128 &&
+             data.actorUid is string && data.actorUid.size() <= 128 &&
+             data.status in ['PENDING', 'ACCEPTED', 'PRINTING', 'READY_FOR_COLLECTION', 'COMPLETED', 'REJECTED'] &&
+             isOptionalString(data, 'note', 300) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidNotification(data) {
+      return data.recipientUid is string && data.recipientUid.size() >= 1 && data.recipientUid.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+             isOptionalString(data, 'orderId', 128) &&
+             data.category in ['NEW_ORDER', 'ORDER_STATUS', 'SHOP_STATUS', 'RETENTION'] &&
+             data.seen is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             isOptionalString(data, 'actorEmail', 160) &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+             data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 40 &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             isOptionalString(data, 'details', 400) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.defaultRetentionHours is int && data.defaultRetentionHours >= 24 && data.defaultRetentionHours <= 168 &&
+             data.maxUploadLimitMb is int && data.maxUploadLimitMb >= 5 && data.maxUploadLimitMb <= 200 &&
+             data.autoApproveShops is bool &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- COLLECTIONS ---
+
+    // 1. Admins registry (read-only for self check)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // 2. Users (PII-isolated per owner; no self-assigned admin role)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() && isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'role', 'photoUrl', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming()) && (
+                       isAdmin() || (
+                         request.auth.uid == userId &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'photoUrl', 'updatedAt'])
+                       )
+                     );
+
+      allow delete: if false;
+    }
+
+    // 3. Public Xerox Shops (strictly NO private owner phone number here)
+    match /shops/{shopId} {
+      allow get: if isSignedIn() && isValidId(shopId) && (
+                    existing().status == 'ACTIVE' ||
+                    existing().ownerUid == request.auth.uid ||
+                    isAdmin()
+                  );
+      allow list: if isSignedIn() && (
+                    resource.data.status == 'ACTIVE' ||
+                    resource.data.ownerUid == request.auth.uid ||
+                    isAdmin()
+                  );
+
+      allow create: if isSignedIn() && isValidId(shopId) &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'ownerUid', 'ownerName', 'shopName', 'slug', 'qrCodeToken',
+                         'address', 'city', 'pinCode', 'status',
+                         'bwSingleRate', 'colorSingleRate', 'bwDoubleRate', 'colorDoubleRate',
+                         'services', 'paperSizes', 'maxUploadMb', 'retentionHours',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerUid', 'ownerName', 'shopName', 'slug', 'qrCodeToken',
+                         'address', 'city', 'pinCode', 'description', 'collectionInstructions', 'status',
+                         'bwSingleRate', 'colorSingleRate', 'bwDoubleRate', 'colorDoubleRate',
+                         'a3Multiplier', 'legalMultiplier', 'staplingRate', 'spiralBindingRate', 'laminationRate',
+                         'services', 'paperSizes', 'maxUploadMb', 'retentionHours',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       (incoming().status == 'PENDING' || isAdmin()) &&
+                       isValidShop(incoming());
+
+      allow update: if isSignedIn() && isValidId(shopId) && isValidShop(incoming()) && (
+                       isAdmin() || (
+                         existing().ownerUid == request.auth.uid &&
+                         incoming().ownerUid == existing().ownerUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().slug == existing().slug &&
+                         incoming().status == existing().status &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'ownerName', 'shopName', 'qrCodeToken', 'address', 'city', 'pinCode',
+                           'description', 'collectionInstructions',
+                           'bwSingleRate', 'colorSingleRate', 'bwDoubleRate', 'colorDoubleRate',
+                           'a3Multiplier', 'legalMultiplier', 'staplingRate', 'spiralBindingRate', 'laminationRate',
+                           'services', 'paperSizes', 'maxUploadMb', 'retentionHours', 'updatedAt'
+                         ])
+                       )
+                     );
+
+      allow delete: if isAdmin();
+
+      // PII-isolated private owner settings (mobile number, private email)
+      match /private/{docId} {
+        allow get: if isSignedIn() && isValidId(shopId) && isValidId(docId) && (
+                      existing().ownerUid == request.auth.uid || isAdmin()
+                    );
+        allow list: if isSignedIn() && (
+                      resource.data.ownerUid == request.auth.uid || isAdmin()
+                    );
+        allow create: if isSignedIn() && isValidId(shopId) && isValidId(docId) &&
+                         incoming().ownerUid == request.auth.uid &&
+                         incoming().keys().hasAll(['ownerUid', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['ownerUid', 'privateMobile', 'ownerEmail', 'updatedAt']) &&
+                         isValidShopPrivate(incoming());
+        allow update: if isSignedIn() && isValidId(shopId) && isValidId(docId) &&
+                         isValidShopPrivate(incoming()) && (
+                           isAdmin() || (
+                             existing().ownerUid == request.auth.uid &&
+                             incoming().ownerUid == existing().ownerUid &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['privateMobile', 'ownerEmail', 'updatedAt'])
+                           )
+                         );
+        allow delete: if isAdmin();
+      }
+    }
+
+    // 4. Print Orders (strict customer / shop owner / admin isolation)
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (
+                    existing().customerUid == request.auth.uid ||
+                    existing().shopOwnerUid == request.auth.uid ||
+                    isAdmin()
+                  );
+      allow list: if isSignedIn() && (
+                    resource.data.customerUid == request.auth.uid ||
+                    resource.data.shopOwnerUid == request.auth.uid ||
+                    isAdmin()
+                  );
+
+      allow create: if isSignedIn() && isValidId(orderId) &&
+                       isValidOrder(incoming()) &&
+                       incoming().customerUid == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().paymentStatus == 'UNPAID' &&
+                       incoming().paymentMethod == 'PAY_AT_SHOP' &&
+                       incoming().documentsPurged == false &&
+                       incoming().keys().hasAll([
+                         'orderCode', 'trackingToken', 'shopId', 'shopName', 'shopAddress', 'shopOwnerUid',
+                         'customerUid', 'status', 'colorMode', 'printSides', 'paperSize',
+                         'stapling', 'spiralBinding', 'lamination', 'fileSummaries',
+                         'totalPages', 'totalPrintablePages', 'totalPhysicalSheets',
+                         'estimatedAmount', 'finalAmount', 'paymentStatus', 'paymentMethod',
+                         'retentionHours', 'documentsPurged', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'orderCode', 'trackingToken', 'shopId', 'shopName', 'shopAddress', 'shopOwnerUid',
+                         'customerUid', 'customerName', 'status', 'colorMode', 'printSides', 'paperSize',
+                         'stapling', 'spiralBinding', 'lamination', 'instructions', 'fileSummaries',
+                         'totalPages', 'totalPrintablePages', 'totalPhysicalSheets',
+                         'estimatedAmount', 'finalAmount', 'paymentStatus', 'paymentMethod',
+                         'internalNotes', 'retentionHours', 'documentsPurged', 'createdAt', 'updatedAt'
+                       ]) &&
+                       exists(/databases/$(database)/documents/shops/$(incoming().shopId)) &&
+                       get(/databases/$(database)/documents/shops/$(incoming().shopId)).data.status == 'ACTIVE' &&
+                       get(/databases/$(database)/documents/shops/$(incoming().shopId)).data.ownerUid == incoming().shopOwnerUid;
+
+      allow update: if isSignedIn() && isValidId(orderId) && isValidOrder(incoming()) && (
+                       isAdmin() || (
+                         // Shop owner manages active order lifecycle, price, counter payment
+                         existing().shopOwnerUid == request.auth.uid &&
+                         !(existing().status in ['COMPLETED', 'REJECTED']) &&
+                         incoming().customerUid == existing().customerUid &&
+                         incoming().shopId == existing().shopId &&
+                         incoming().shopOwnerUid == existing().shopOwnerUid &&
+                         incoming().orderCode == existing().orderCode &&
+                         incoming().trackingToken == existing().trackingToken &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().paymentMethod == 'PAY_AT_SHOP' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'finalAmount', 'paymentStatus', 'internalNotes', 'documentsPurged', 'updatedAt'
+                         ])
+                       ) || (
+                         // Retention document purge allowed on COMPLETED/REJECTED orders by owner or customer
+                         (existing().shopOwnerUid == request.auth.uid || existing().customerUid == request.auth.uid) &&
+                         existing().status in ['COMPLETED', 'REJECTED'] &&
+                         incoming().documentsPurged == true &&
+                         incoming().status == existing().status &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['documentsPurged', 'updatedAt'])
+                       )
+                     );
+
+      allow delete: if isAdmin();
+
+      // Order Status History (denormalized customerUid & shopOwnerUid for fast rule checks)
+      match /history/{historyId} {
+        allow get: if isSignedIn() && isValidId(orderId) && isValidId(historyId) && (
+                      existing().customerUid == request.auth.uid ||
+                      existing().shopOwnerUid == request.auth.uid ||
+                      isAdmin()
+                    );
+        allow list: if isSignedIn() && (
+                      resource.data.customerUid == request.auth.uid ||
+                      resource.data.shopOwnerUid == request.auth.uid ||
+                      isAdmin()
+                    );
+        allow create: if isSignedIn() && isValidId(orderId) && isValidId(historyId) &&
+                         isValidHistoryEntry(incoming()) &&
+                         incoming().orderId == orderId &&
+                         incoming().actorUid == request.auth.uid &&
+                         (incoming().customerUid == request.auth.uid || incoming().shopOwnerUid == request.auth.uid || isAdmin()) &&
+                         incoming().keys().hasAll(['orderId', 'customerUid', 'shopOwnerUid', 'actorUid', 'status', 'createdAt']) &&
+                         incoming().keys().hasOnly(['orderId', 'customerUid', 'shopOwnerUid', 'actorUid', 'status', 'note', 'createdAt']);
+        allow update, delete: if false;
+      }
+    }
+
+    // 5. Notifications (strictly recipient-only reads; signed-in create for workflow events)
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (existing().recipientUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
+
+      allow create: if isSignedIn() && isValidId(notificationId) &&
+                       isValidNotification(incoming()) &&
+                       incoming().seen == false &&
+                       incoming().keys().hasAll(['recipientUid', 'title', 'message', 'category', 'seen', 'createdAt']) &&
+                       incoming().keys().hasOnly(['recipientUid', 'title', 'message', 'orderId', 'category', 'seen', 'createdAt']);
+
+      allow update: if isSignedIn() && isValidId(notificationId) &&
+                       isValidNotification(incoming()) &&
+                       existing().recipientUid == request.auth.uid &&
+                       incoming().recipientUid == existing().recipientUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['seen']);
+
+      allow delete: if isSignedIn() && isValidId(notificationId) && existing().recipientUid == request.auth.uid;
+    }
+
+    // 6. Audit Logs (append-only, immutable)
+    match /audit_logs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (isAdmin() || existing().actorUid == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.actorUid == request.auth.uid);
+
+      allow create: if isSignedIn() && isValidId(logId) &&
+                       isValidAuditLog(incoming()) &&
+                       incoming().actorUid == request.auth.uid &&
+                       incoming().keys().hasAll(['actorUid', 'action', 'targetType', 'targetId', 'createdAt']) &&
+                       incoming().keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt']);
+
+      allow update, delete: if false;
+    }
+
+    // 7. Platform Settings (public read for signed-in users, admin-only write)
+    match /platform_settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidPlatformSettings(incoming());
+      allow delete: if false;
+    }
+  }
+}
