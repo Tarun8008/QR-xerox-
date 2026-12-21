@@ -24,15 +24,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.UploadFile
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,10 +49,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -58,21 +65,35 @@ import com.example.ui.components.GlassCard
 import com.example.ui.components.GlassPrimaryButton
 import com.example.ui.components.GlassSecondaryButton
 import com.example.ui.components.GlassShimmerBox
+import com.example.ui.components.QrXerox3DLogo
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
-import com.example.ui.theme.CyanGlow
+import com.example.ui.components.WebsiteFooter
+import com.example.ui.theme.ButterYellow
+import com.example.ui.theme.CreamSurface
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.EmeraldReady
+import com.example.ui.theme.EspressoInk
+import com.example.ui.theme.GoldPrimary
+import com.example.ui.theme.GoldYellow
 import com.example.ui.theme.HyperViolet
+import com.example.ui.theme.LightYellow
 import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SunYellow
 
 @Composable
 fun CustomerHomeScreen(
     shopsState: UiState<List<Shop>>,
+    isCloudConnected: Boolean,
     onScanQrClick: () -> Unit,
     onOpenPdfTools: () -> Unit,
+    onOpenOrders: () -> Unit,
     onOpenShop: (Shop) -> Unit,
     onOpenOwnerTab: () -> Unit,
+    onOpenAdminTab: () -> Unit,
+    onOpenLogin: () -> Unit,
+    onOpenTerms: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -83,75 +104,105 @@ fun CustomerHomeScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 108.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Hero Banner
+        // White & Light Yellow Hero with Animated 3D QR Xerox Logo
         item {
+            val heroBrush = if (tokens.isDark) {
+                Brush.verticalGradient(listOf(Color(0xFF282214), Color(0xFF1A160E)))
+            } else {
+                Brush.verticalGradient(
+                    colors = listOf(PureWhite, CreamSurface, LightYellow.copy(alpha = 0.85f))
+                )
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(198.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .border(1.dp, tokens.glassBorder, RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(heroBrush)
+                    .border(1.2.dp, tokens.glassBorder, RoundedCornerShape(30.dp))
+                    .padding(horizontal = 20.dp, vertical = 22.dp)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_hero_liquid_glass_1797670161122),
-                    contentDescription = "QR Xerox digital printing hero",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xD9050A18), Color(0x660B132B))
-                            )
-                        )
-                )
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(20.dp),
-                    verticalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     StatusPill(
                         label = "Free Forever • Pay at Counter",
                         color = EmeraldReady,
                         icon = Icons.Rounded.CheckCircle
                     )
-                    Column {
-                        Text(
-                            text = "Print Without Waiting",
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = Color.White
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Scan a shop QR, edit PDFs, get exact pricing, and collect at the counter.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFDBEAFE),
-                            maxLines = 2
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Interactive 3D Rotating Logo Animation
+                    QrXerox3DLogo(
+                        size = 148.dp,
+                        interactive = true,
+                        showOrbitRing = true,
+                        showShadow = true,
+                        modifier = Modifier.testTag("home_3d_logo")
+                    )
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    Text(
+                        text = "Tap logo to spin 3D",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tokens.textMuted
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = "Print Without Waiting",
+                        style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Scan any shop QR, upload or edit PDFs, see exact pricing instantly, and pay directly at the counter.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = tokens.textMuted,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         GlassPrimaryButton(
                             text = "Scan Shop QR",
                             icon = Icons.Rounded.QrCodeScanner,
                             onClick = onScanQrClick,
-                            accentGradient = listOf(CyanGlow, ElectricBlue),
+                            accentGradient = listOf(SunYellow, GoldYellow),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("home_scan_qr_button")
                         )
                         GlassSecondaryButton(
-                            text = "PDF Tools",
-                            icon = Icons.Rounded.PictureAsPdf,
-                            onClick = onOpenPdfTools,
+                            text = if (isCloudConnected) "Cloud Live" else "Cloud DB",
+                            icon = if (isCloudConnected) Icons.Rounded.CloudDone else Icons.Rounded.CloudSync,
+                            onClick = onOpenLogin,
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("home_pdf_tools_button")
+                                .testTag("home_login_button")
                         )
                     }
                 }
+            }
+        }
+
+        // How it works 3-step strip
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                StepBadgeCard("1", "Scan QR", Icons.Rounded.QrCodeScanner, Modifier.weight(1f))
+                StepBadgeCard("2", "Upload PDF", Icons.Rounded.UploadFile, Modifier.weight(1f))
+                StepBadgeCard("3", "Pay Counter", Icons.Rounded.Payments, Modifier.weight(1f))
             }
         }
 
@@ -170,17 +221,21 @@ fun CustomerHomeScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(40.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(ElectricBlue.copy(alpha = 0.2f)),
+                            .background(LightYellow),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.UploadFile, contentDescription = null, tint = ElectricBlue)
+                        Icon(
+                            imageVector = Icons.Rounded.PictureAsPdf,
+                            contentDescription = null,
+                            tint = GoldPrimary
+                        )
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "PDF Studio",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -198,17 +253,21 @@ fun CustomerHomeScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(40.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(HyperViolet.copy(alpha = 0.2f)),
+                            .background(ButterYellow.copy(alpha = 0.65f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Storefront, contentDescription = null, tint = HyperViolet)
+                        Icon(
+                            imageVector = Icons.Rounded.Storefront,
+                            contentDescription = null,
+                            tint = EspressoInk
+                        )
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "For Xerox Shops",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -230,10 +289,16 @@ fun CustomerHomeScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = GoldPrimary) },
                 placeholder = { Text("Search shop name or city...") },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = if (tokens.isDark) Color(0xFF231F16) else PureWhite,
+                    unfocusedContainerColor = if (tokens.isDark) Color(0xFF231F16) else CreamSurface,
+                    focusedBorderColor = GoldPrimary,
+                    unfocusedBorderColor = tokens.glassBorder
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("shop_search_input")
@@ -242,8 +307,8 @@ fun CustomerHomeScreen(
 
         when (shopsState) {
             is UiState.Loading -> {
-                items(3) {
-                    GlassShimmerBox(height = 112.dp)
+                items(2) {
+                    GlassShimmerBox(height = 104.dp)
                 }
             }
             is UiState.Error -> {
@@ -285,21 +350,23 @@ fun CustomerHomeScreen(
                                     painter = painterResource(id = R.drawable.img_empty_orders_1797670161699),
                                     contentDescription = "No active shops yet",
                                     modifier = Modifier
-                                        .size(110.dp)
-                                        .clip(RoundedCornerShape(22.dp)),
+                                        .size(104.dp)
+                                        .clip(RoundedCornerShape(22.dp))
+                                        .border(1.dp, tokens.glassBorder, RoundedCornerShape(22.dp)),
                                     contentScale = ContentScale.Crop
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
                                     text = "No Active Shops Yet",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "Register your own Xerox shop in My Shop to generate your first live QR code and start receiving orders.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = tokens.textMuted
+                                    color = tokens.textMuted,
+                                    textAlign = TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(14.dp))
                                 GlassPrimaryButton(
@@ -322,6 +389,61 @@ fun CustomerHomeScreen(
                 }
             }
         }
+
+        // Website Footer with Quick Links, Terms & Conditions, and Copyright
+        item {
+            Spacer(modifier = Modifier.height(8.dp))
+            WebsiteFooter(
+                onOpenHome = { /* already on Home */ },
+                onOpenPdfTools = onOpenPdfTools,
+                onOpenOrders = onOpenOrders,
+                onOpenOwner = onOpenOwnerTab,
+                onOpenAdmin = onOpenAdminTab,
+                onOpenLogin = onOpenLogin,
+                onOpenTerms = onOpenTerms
+            )
+        }
+    }
+}
+
+@Composable
+private fun StepBadgeCard(
+    step: String,
+    label: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    val tokens = LocalGlassTokens.current
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (tokens.isDark) Color(0xFF231F16) else CreamSurface)
+            .border(1.dp, tokens.glassBorder, RoundedCornerShape(18.dp))
+            .padding(vertical = 12.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(GoldYellow),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = EspressoInk,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+        Text(
+            text = "$step. $label",
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -361,7 +483,7 @@ private fun ShopDirectoryCard(
                     Icon(
                         imageVector = Icons.Rounded.LocationOn,
                         contentDescription = null,
-                        tint = CyanGlow,
+                        tint = GoldPrimary,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(3.dp))
@@ -389,13 +511,13 @@ private fun ShopDirectoryCard(
                 modifier = Modifier
                     .size(38.dp)
                     .clip(CircleShape)
-                    .background(ElectricBlue.copy(alpha = 0.16f)),
+                    .background(LightYellow),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = "Open shop",
-                    tint = ElectricBlue,
+                    tint = EspressoInk,
                     modifier = Modifier.size(18.dp)
                 )
             }

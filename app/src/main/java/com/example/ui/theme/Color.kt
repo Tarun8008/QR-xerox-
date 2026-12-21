@@ -2,41 +2,53 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Core Liquid Glass Brand Palette
-val DeepNavy = Color(0xFF050A18)
-val AbyssalNavy = Color(0xFF0B132B)
-val MidnightSlate = Color(0xFF111C38)
-val ElectricBlue = Color(0xFF3B82F6)
-val ElectricBlueBright = Color(0xFF60A5FA)
-val NeonCyan = Color(0xFF06B6D4)
-val CyanGlow = Color(0xFF22D3EE)
-val HyperViolet = Color(0xFF7C3AED)
-val SoftViolet = Color(0xFFA78BFA)
+// Core White & Light Yellow Brand Palette
+val PureWhite = Color(0xFFFFFFFF)
+val SoftCream = Color(0xFFFFFDF4)
+val CreamSurface = Color(0xFFFFFBEA)
+val LightYellow = Color(0xFFFEF9C3)
+val ButterYellow = Color(0xFFFEF08A)
+val SunYellow = Color(0xFFFDE047)
+val GoldYellow = Color(0xFFFACC15)
+val GoldPrimary = Color(0xFFB45309)      // High-contrast amber-gold for text/icons on white
+val AmberGold = Color(0xFFCA8A04)        // Rich warm gold accent
+val BronzeDeep = Color(0xFF92400E)       // Deep bronze accent for secondary tags
+val LightYellowBorder = Color(0xFFF3E29A)
 
-// Semantic Status Accents
-val EmeraldReady = Color(0xFF10B981)
-val AmberPending = Color(0xFFF59E0B)
-val RoseRejected = Color(0xFFF43F5E)
-val SkyPrinting = Color(0xFF38BDF8)
+// Warm Neutral Ink Palette (High Contrast on White & Light Yellow)
+val EspressoInk = Color(0xFF1C1917)
+val WarmSlate = Color(0xFF44403C)
+val StoneSecondary = Color(0xFF57534E)
+val StoneMuted = Color(0xFF78716C)
 
-// Light Mode Porcelain Palette
-val PorcelainBg = Color(0xFFF1F5FD)
-val PorcelainSurface = Color(0xFFFFFFFF)
-val PorcelainSurfaceAlt = Color(0xFFE6EEFA)
-val InkPrimary = Color(0xFF0B1226)
-val InkSecondary = Color(0xFF475569)
-val InkMuted = Color(0xFF64748B)
+// Optional Warm Dark Mode Surfaces
+val DeepNavy = Color(0xFF16130D)
+val AbyssalNavy = Color(0xFF1F1B12)
+val MidnightSlate = Color(0xFF2B2518)
+
+// Remapped Brand Accent Aliases so all screens align seamlessly to White & Light Yellow
+val ElectricBlue = GoldPrimary           // Primary readable amber-gold on white
+val ElectricBlueBright = GoldYellow      // Bright sunlit yellow highlight
+val NeonCyan = AmberGold                 // Secondary golden accent
+val CyanGlow = AmberGold                 // Crisp gold highlight for icons/borders
+val HyperViolet = BronzeDeep             // Deep warm bronze tertiary
+val SoftViolet = Color(0xFFD97706)
+
+// Semantic Status Accents (Tuned for high contrast on white & light yellow)
+val EmeraldReady = Color(0xFF047857)
+val AmberPending = Color(0xFFB45309)
+val RoseRejected = Color(0xFFBE123C)
+val SkyPrinting = Color(0xFF1D4ED8)
+
+// Light Mode Paper Palette
+val PorcelainBg = SoftCream
+val PorcelainSurface = PureWhite
+val PorcelainSurfaceAlt = LightYellow
+val InkPrimary = EspressoInk
+val InkSecondary = StoneSecondary
+val InkMuted = StoneMuted
 
 // Dark Mode Text Palette
-val FrostWhite = Color(0xFFF8FAFC)
-val FrostSecondary = Color(0xFFCBD5E1)
-val FrostMuted = Color(0xFF94A3B8)
-
-// Translucent Glass Surfaces
-val GlassDarkBg = Color(0x99121E3E)
-val GlassDarkBorder = Color(0x3893C5FD)
-val GlassDarkHighlight = Color(0x1FFFFFFF)
-
-val GlassLightBg = Color(0xCCFFFFFF)
-val GlassLightBorder = Color(0x663B82F6)
-val GlassLightHighlight = Color(0x88FFFFFF)
+val FrostWhite = Color(0xFFFEFCE8)
+val FrostSecondary = Color(0xFFE7E5D8)
+val FrostMuted = Color(0xFFA8A29E)

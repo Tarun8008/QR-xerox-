@@ -22,7 +22,10 @@ import java.util.Date
 /**
  * Local Room-backed repository so QR Xerox runs immediately with zero login required.
  */
-class QrXeroxRepository(private val dao: QrXeroxDao) {
+class QrXeroxRepository(private val dao: QrXeroxDao) : QrXeroxDataSource {
+
+    override val isCloudBacked: Boolean = false
+    override val dataSourceLabel: String = "Local Offline"
 
     private val random = SecureRandom()
 
@@ -106,16 +109,16 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
 
     // --- STREAMS ---
 
-    fun observeActiveShops(): Flow<List<Shop>> =
+    override fun observeActiveShops(): Flow<List<Shop>> =
         dao.observeActiveShops().map { list -> list.map { it.toModel() } }
 
-    fun observeAllShops(): Flow<List<Shop>> =
+    override fun observeAllShops(): Flow<List<Shop>> =
         dao.observeAllShops().map { list -> list.map { it.toModel() } }
 
-    fun observeAllOrders(): Flow<List<PrintOrder>> =
+    override fun observeAllOrders(): Flow<List<PrintOrder>> =
         dao.observeAllOrders().map { list -> list.map { it.toModel() } }
 
-    fun observeNotifications(): Flow<List<NotificationItem>> =
+    override fun observeNotifications(): Flow<List<NotificationItem>> =
         dao.observeNotifications().map { list ->
             list.map {
                 NotificationItem(
@@ -131,7 +134,7 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
             }
         }
 
-    fun observeAuditLogs(): Flow<List<AuditLog>> =
+    override fun observeAuditLogs(): Flow<List<AuditLog>> =
         dao.observeAuditLogs().map { list ->
             list.map {
                 AuditLog(
@@ -147,7 +150,7 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
             }
         }
 
-    suspend fun getShopPrivateInfo(shopId: String): Result<ShopPrivateInfo?> = runCatching {
+    override suspend fun getShopPrivateInfo(shopId: String): Result<ShopPrivateInfo?> = runCatching {
         dao.getShopPrivate(shopId)?.let {
             ShopPrivateInfo(
                 id = "info",
@@ -159,7 +162,7 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
         }
     }
 
-    suspend fun getPlatformSettings(): Result<PlatformSettings> = runCatching {
+    override suspend fun getPlatformSettings(): Result<PlatformSettings> = runCatching {
         val row = dao.getPlatformSettings()
         if (row != null) {
             PlatformSettings(
@@ -176,7 +179,7 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
 
     // --- MUTATIONS ---
 
-    suspend fun registerShop(
+    override suspend fun registerShop(
         shopName: String,
         ownerName: String,
         address: String,
@@ -254,7 +257,7 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
         entity.toModel()
     }
 
-    suspend fun updateShopSettings(
+    override suspend fun updateShopSettings(
         shopId: String,
         shopName: String,
         address: String,
@@ -313,14 +316,14 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
         addAudit("SHOP_SETTINGS_UPDATED", "SHOP", shopId, "Updated shop rates/settings")
     }
 
-    suspend fun regenerateQrToken(shopId: String): Result<String> = runCatching {
+    override suspend fun regenerateQrToken(shopId: String): Result<String> = runCatching {
         val newToken = "qrx_${randomHex(8)}"
         dao.updateQrToken(shopId, newToken, System.currentTimeMillis())
         addAudit("QR_REGENERATED", "SHOP", shopId, "Regenerated unique shop QR code")
         newToken
     }
 
-    suspend fun updateShopStatusByAdmin(shop: Shop, newStatus: ShopStatus): Result<Unit> = runCatching {
+    override suspend fun updateShopStatusByAdmin(shop: Shop, newStatus: ShopStatus): Result<Unit> = runCatching {
         dao.updateShopStatus(shop.id, newStatus.name, System.currentTimeMillis())
         addNotification(
             title = "Shop Status Updated",
@@ -330,7 +333,7 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
         addAudit("SHOP_STATUS_${newStatus.name}", "SHOP", shop.id, "Changed ${shop.shopName} to ${newStatus.name}")
     }
 
-    suspend fun submitOrder(
+    override suspend fun submitOrder(
         shop: Shop,
         customerName: String,
         breakdown: PriceBreakdown,
@@ -396,7 +399,7 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
         entity.toModel()
     }
 
-    suspend fun updateOrderByShopOwner(
+    override suspend fun updateOrderByShopOwner(
         order: PrintOrder,
         newStatus: OrderStatus,
         finalAmount: Double,
@@ -428,16 +431,16 @@ class QrXeroxRepository(private val dao: QrXeroxDao) {
         addAudit("ORDER_${newStatus.name}", "ORDER", order.id, "${order.orderCode} -> ${newStatus.name} (Pay: ${paymentStatus.name})")
     }
 
-    suspend fun markOrderDocumentsPurged(order: PrintOrder): Result<Unit> = runCatching {
+    override suspend fun markOrderDocumentsPurged(order: PrintOrder): Result<Unit> = runCatching {
         dao.markOrderPurged(order.id, System.currentTimeMillis())
         addAudit("DOCUMENTS_PURGED", "ORDER", order.id, "Purged files after retention policy for ${order.orderCode}")
     }
 
-    suspend fun markNotificationSeen(notificationId: String): Result<Unit> = runCatching {
+    override suspend fun markNotificationSeen(notificationId: String): Result<Unit> = runCatching {
         dao.markNotificationSeen(notificationId)
     }
 
-    suspend fun updatePlatformSettings(
+    override suspend fun updatePlatformSettings(
         defaultRetentionHours: Long,
         maxUploadLimitMb: Long,
         autoApproveShops: Boolean

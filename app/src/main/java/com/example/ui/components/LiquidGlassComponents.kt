@@ -47,25 +47,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.CyanGlow
-import com.example.ui.theme.ElectricBlue
-import com.example.ui.theme.HyperViolet
+import com.example.ui.theme.ButterYellow
+import com.example.ui.theme.EspressoInk
+import com.example.ui.theme.GoldYellow
 import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.SunYellow
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * GPU-friendly animated ambient Liquid Glass background designed for smooth 60–144Hz rendering.
+ * GPU-friendly sunlit White & Light Yellow ambient backdrop designed for smooth 60–144Hz rendering.
  */
 @Composable
 fun LiquidGlassBackdrop(
@@ -78,7 +81,7 @@ fun LiquidGlassBackdrop(
         initialValue = 0f,
         targetValue = (Math.PI * 2).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = LinearEasing),
+            animation = tween(durationMillis = 22000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "orb_phase"
@@ -87,62 +90,48 @@ fun LiquidGlassBackdrop(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(tokens.backdropTop, tokens.backdropBottom)
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(tokens.backdropTop, tokens.backdropBottom)
+                )
+            )
+    ) {
+        // Lightweight GPU-translated ambient sunlit orbs (zero per-frame Brush allocation)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    val w = size.width
+                    val h = size.height
+                    // Static soft wash base
+                    drawCircle(
+                        color = tokens.orbBlue.copy(alpha = tokens.orbBlue.alpha * 0.55f),
+                        radius = w * 0.58f,
+                        center = Offset(
+                            x = w * (0.20f + 0.06f * cos(phase)),
+                            y = h * (0.12f + 0.04f * sin(phase))
+                        )
                     )
-                )
-                val w = size.width
-                val h = size.height
-
-                // Electric blue orb
-                val blueCenter = Offset(
-                    x = w * (0.22f + 0.08f * cos(phase)),
-                    y = h * (0.14f + 0.05f * sin(phase))
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(tokens.orbBlue, Color.Transparent),
-                        center = blueCenter,
-                        radius = w * 0.65f
-                    ),
-                    radius = w * 0.65f,
-                    center = blueCenter
-                )
-
-                // Violet orb
-                val violetCenter = Offset(
-                    x = w * (0.85f + 0.07f * sin(phase * 0.8f)),
-                    y = h * (0.38f + 0.08f * cos(phase * 0.8f))
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(tokens.orbViolet, Color.Transparent),
-                        center = violetCenter,
-                        radius = w * 0.62f
-                    ),
-                    radius = w * 0.62f,
-                    center = violetCenter
-                )
-
-                // Cyan orb
-                val cyanCenter = Offset(
-                    x = w * (0.35f + 0.10f * sin(phase * 0.6f + 1.4f)),
-                    y = h * (0.82f + 0.06f * cos(phase * 0.6f + 1.4f))
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(tokens.orbCyan, Color.Transparent),
-                        center = cyanCenter,
-                        radius = w * 0.58f
-                    ),
-                    radius = w * 0.58f,
-                    center = cyanCenter
-                )
-            },
-        content = content
-    )
+                    drawCircle(
+                        color = tokens.orbViolet.copy(alpha = tokens.orbViolet.alpha * 0.55f),
+                        radius = w * 0.52f,
+                        center = Offset(
+                            x = w * (0.86f + 0.05f * sin(phase * 0.8f)),
+                            y = h * (0.36f + 0.05f * cos(phase * 0.8f))
+                        )
+                    )
+                    drawCircle(
+                        color = tokens.orbCyan.copy(alpha = tokens.orbCyan.alpha * 0.55f),
+                        radius = w * 0.48f,
+                        center = Offset(
+                            x = w * (0.32f + 0.07f * sin(phase * 0.6f + 1.4f)),
+                            y = h * (0.82f + 0.05f * cos(phase * 0.6f + 1.4f))
+                        )
+                    )
+                }
+        )
+        content()
+    }
 }
 
 @Composable
@@ -172,8 +161,8 @@ fun GlassCard(
         .background(
             brush = Brush.linearGradient(
                 colors = listOf(
-                    tokens.glassHighlight.copy(alpha = if (tokens.isDark) 0.10f else 0.72f),
-                    bg
+                    bg,
+                    if (tokens.isDark) bg else Color(0xFFFFFEF8)
                 )
             )
         )
@@ -182,8 +171,8 @@ fun GlassCard(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        resolvedBorder.copy(alpha = 0.75f),
-                        resolvedBorder.copy(alpha = 0.18f)
+                        resolvedBorder.copy(alpha = 0.95f),
+                        resolvedBorder.copy(alpha = 0.45f)
                     )
                 )
             ),
@@ -193,7 +182,7 @@ fun GlassCard(
     val clickableModifier = if (onClick != null) {
         baseModifier.clickable(
             interactionSource = interactionSource,
-            indication = androidx.compose.material3.ripple(),
+            indication = androidx.compose.material3.ripple(color = GoldYellow),
             role = Role.Button,
             onClick = onClick
         )
@@ -215,7 +204,7 @@ fun GlassPrimaryButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     loading: Boolean = false,
-    accentGradient: List<Color> = listOf(ElectricBlue, HyperViolet)
+    accentGradient: List<Color> = listOf(SunYellow, GoldYellow)
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -225,6 +214,14 @@ fun GlassPrimaryButton(
         label = "primary_btn_scale"
     )
     val shape = RoundedCornerShape(18.dp)
+    val avgLuminance = remember(accentGradient) {
+        if (accentGradient.isEmpty()) 0.8f else accentGradient.map { it.luminance() }.average().toFloat()
+    }
+    val fgColor = when {
+        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+        avgLuminance > 0.42f -> EspressoInk
+        else -> Color.White
+    }
 
     Box(
         modifier = modifier
@@ -245,22 +242,22 @@ fun GlassPrimaryButton(
             )
             .border(
                 width = 1.dp,
-                color = if (enabled) Color.White.copy(alpha = 0.25f) else Color.Transparent,
+                color = if (enabled) Color(0x66B45309) else Color.Transparent,
                 shape = shape
             )
             .clickable(
                 enabled = enabled && !loading,
                 interactionSource = interactionSource,
-                indication = androidx.compose.material3.ripple(color = Color.White),
+                indication = androidx.compose.material3.ripple(color = fgColor),
                 onClick = onClick
             )
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
     ) {
         if (loading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(22.dp),
-                color = Color.White,
+                color = fgColor,
                 strokeWidth = 2.5.dp
             )
         } else {
@@ -272,7 +269,7 @@ fun GlassPrimaryButton(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (enabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = fgColor,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -280,7 +277,7 @@ fun GlassPrimaryButton(
                 Text(
                     text = text,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = if (enabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = fgColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -304,7 +301,7 @@ fun GlassSecondaryButton(
         onClick = onClick,
         enabled = enabled,
         shape = shape,
-        color = tokens.glassSurfaceStrong.copy(alpha = if (enabled) 0.85f else 0.45f),
+        color = if (tokens.isDark) tokens.glassSurfaceStrong else Color.White,
         border = BorderStroke(1.dp, tokens.glassBorder),
         modifier = modifier.heightIn(min = 48.dp)
     ) {
@@ -324,7 +321,7 @@ fun GlassSecondaryButton(
             }
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -343,8 +340,8 @@ fun StatusPill(
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.45f), CircleShape)
+            .background(color.copy(alpha = 0.12f))
+            .border(1.dp, color.copy(alpha = 0.35f), CircleShape)
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -387,13 +384,13 @@ fun GlassStatCard(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
         contentPadding = PaddingValues(14.dp),
-        borderColor = accent.copy(alpha = 0.4f)
+        borderColor = accent.copy(alpha = 0.32f)
     ) {
         Box(
             modifier = Modifier
                 .size(34.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(accent.copy(alpha = 0.18f)),
+                .background(accent.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -464,7 +461,7 @@ fun <T> GlassSegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(tokens.glassSurfaceStrong.copy(alpha = 0.65f))
+            .background(if (tokens.isDark) tokens.glassSurfaceStrong else Color(0xFFFFF8D6))
             .border(1.dp, tokens.glassBorder, RoundedCornerShape(16.dp))
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -472,12 +469,12 @@ fun <T> GlassSegmentedControl(
         options.forEach { option ->
             val isSelected = option == selected
             val bgColor by animateColorAsState(
-                targetValue = if (isSelected) ElectricBlue else Color.Transparent,
+                targetValue = if (isSelected) GoldYellow else Color.Transparent,
                 animationSpec = tween(220, easing = FastOutSlowInEasing),
                 label = "segment_bg"
             )
             val txtColor by animateColorAsState(
-                targetValue = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                targetValue = if (isSelected) EspressoInk else MaterialTheme.colorScheme.onSurfaceVariant,
                 animationSpec = tween(220),
                 label = "segment_txt"
             )
@@ -496,7 +493,7 @@ fun <T> GlassSegmentedControl(
             ) {
                 Text(
                     text = labelFor(option),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = txtColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -515,7 +512,7 @@ fun GlassShimmerBox(
     val transition = rememberInfiniteTransition(label = "shimmer")
     val alpha by transition.animateFloat(
         initialValue = 0.25f,
-        targetValue = 0.55f,
+        targetValue = 0.65f,
         animationSpec = infiniteRepeatable(
             animation = tween(900, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -527,7 +524,7 @@ fun GlassShimmerBox(
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(20.dp))
-            .background(CyanGlow.copy(alpha = alpha * 0.14f))
-            .border(1.dp, tokens.glassBorder.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
+            .background(ButterYellow.copy(alpha = alpha * 0.45f))
+            .border(1.dp, tokens.glassBorder.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
     )
 }

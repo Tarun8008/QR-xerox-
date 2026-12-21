@@ -31,92 +31,92 @@ data class GlassTokens(
     val info: Color
 )
 
-private val DarkGlassTokens = GlassTokens(
-    isDark = true,
-    glassSurface = Color(0x9E101B38),
-    glassSurfaceStrong = Color(0xCC132042),
-    glassBorder = Color(0x3D93C5FD),
-    glassHighlight = Color(0x28FFFFFF),
-    backdropTop = Color(0xFF050A18),
-    backdropBottom = Color(0xFF0A142D),
-    orbBlue = Color(0x443B82F6),
-    orbViolet = Color(0x407C3AED),
-    orbCyan = Color(0x3806B6D4),
-    textMuted = FrostMuted,
+private val LightGlassTokens = GlassTokens(
+    isDark = false,
+    glassSurface = Color(0xF5FFFFFF),
+    glassSurfaceStrong = Color(0xFFFFFDF0),
+    glassBorder = Color(0xFFEAD98B),
+    glassHighlight = Color(0xFFFFFBE6),
+    backdropTop = Color(0xFFFFFFFF),
+    backdropBottom = Color(0xFFFFF9DB),
+    orbBlue = Color(0x55FEF08A),
+    orbViolet = Color(0x40FDE68A),
+    orbCyan = Color(0x48FEF9C3),
+    textMuted = StoneMuted,
     positive = EmeraldReady,
     warning = AmberPending,
     danger = RoseRejected,
     info = SkyPrinting
 )
 
-private val LightGlassTokens = GlassTokens(
-    isDark = false,
-    glassSurface = Color(0xC9FFFFFF),
-    glassSurfaceStrong = Color(0xEAFFFFFF),
-    glassBorder = Color(0x443B82F6),
-    glassHighlight = Color(0xBBFFFFFF),
-    backdropTop = Color(0xFFEEF4FF),
-    backdropBottom = Color(0xFFE4EEFC),
-    orbBlue = Color(0x293B82F6),
-    orbViolet = Color(0x227C3AED),
-    orbCyan = Color(0x2406B6D4),
-    textMuted = InkMuted,
-    positive = Color(0xFF059669),
-    warning = Color(0xFFD97706),
-    danger = Color(0xFFE11D48),
-    info = Color(0xFF0284C7)
+private val DarkGlassTokens = GlassTokens(
+    isDark = true,
+    glassSurface = Color(0xD9231F16),
+    glassSurfaceStrong = Color(0xF02B2518),
+    glassBorder = Color(0x4DFACC15),
+    glassHighlight = Color(0x1FFEF08A),
+    backdropTop = Color(0xFF14110B),
+    backdropBottom = Color(0xFF1E1910),
+    orbBlue = Color(0x2EFACC15),
+    orbViolet = Color(0x22D97706),
+    orbCyan = Color(0x20FEF08A),
+    textMuted = FrostMuted,
+    positive = Color(0xFF34D399),
+    warning = Color(0xFFFBBF24),
+    danger = Color(0xFFFB7185),
+    info = Color(0xFF60A5FA)
 )
 
-val LocalGlassTokens = staticCompositionLocalOf { DarkGlassTokens }
+val LocalGlassTokens = staticCompositionLocalOf { LightGlassTokens }
+
+private val LightColors = lightColorScheme(
+    primary = GoldYellow,
+    onPrimary = EspressoInk,
+    primaryContainer = LightYellow,
+    onPrimaryContainer = EspressoInk,
+    secondary = GoldPrimary,
+    onSecondary = PureWhite,
+    secondaryContainer = Color(0xFFFEF3C7),
+    onSecondaryContainer = BronzeDeep,
+    tertiary = BronzeDeep,
+    onTertiary = PureWhite,
+    tertiaryContainer = Color(0xFFFDE68A),
+    onTertiaryContainer = EspressoInk,
+    background = PureWhite,
+    onBackground = EspressoInk,
+    surface = PureWhite,
+    onSurface = EspressoInk,
+    surfaceVariant = CreamSurface,
+    onSurfaceVariant = StoneSecondary,
+    outline = Color(0xFFD6C36B),
+    outlineVariant = Color(0xFFEDE2AE),
+    error = RoseRejected,
+    onError = PureWhite
+)
 
 private val DarkColors = darkColorScheme(
-    primary = ElectricBlue,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF1E3A8A),
-    onPrimaryContainer = Color(0xFFDBEAFE),
-    secondary = NeonCyan,
-    onSecondary = Color(0xFF042F2E),
-    secondaryContainer = Color(0xFF0E3A4A),
-    onSecondaryContainer = Color(0xFFCFFAFE),
-    tertiary = HyperViolet,
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFF3B1D7A),
-    onTertiaryContainer = Color(0xFFEDE9FE),
+    primary = GoldYellow,
+    onPrimary = EspressoInk,
+    primaryContainer = Color(0xFF423611),
+    onPrimaryContainer = LightYellow,
+    secondary = Color(0xFFF59E0B),
+    onSecondary = EspressoInk,
+    secondaryContainer = Color(0xFF3E2D0F),
+    onSecondaryContainer = ButterYellow,
+    tertiary = Color(0xFFFDE047),
+    onTertiary = EspressoInk,
+    tertiaryContainer = Color(0xFF3A3114),
+    onTertiaryContainer = LightYellow,
     background = DeepNavy,
     onBackground = FrostWhite,
     surface = AbyssalNavy,
     onSurface = FrostWhite,
     surfaceVariant = MidnightSlate,
     onSurfaceVariant = FrostSecondary,
-    outline = Color(0x4460A5FA),
-    outlineVariant = Color(0x2693C5FD),
-    error = RoseRejected,
-    onError = Color.White
-)
-
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF2563EB),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFDBEAFE),
-    onPrimaryContainer = Color(0xFF1E3A8A),
-    secondary = Color(0xFF0891B2),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCFFAFE),
-    onSecondaryContainer = Color(0xFF164E63),
-    tertiary = Color(0xFF7C3AED),
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFEDE9FE),
-    onTertiaryContainer = Color(0xFF4C1D95),
-    background = PorcelainBg,
-    onBackground = InkPrimary,
-    surface = PorcelainSurface,
-    onSurface = InkPrimary,
-    surfaceVariant = PorcelainSurfaceAlt,
-    onSurfaceVariant = InkSecondary,
-    outline = Color(0x553B82F6),
-    outlineVariant = Color(0x2A3B82F6),
-    error = Color(0xFFE11D48),
-    onError = Color.White
+    outline = Color(0x66FACC15),
+    outlineVariant = Color(0x33FDE047),
+    error = Color(0xFFFB7185),
+    onError = EspressoInk
 )
 
 val AppShapes = Shapes(
@@ -128,7 +128,7 @@ val AppShapes = Shapes(
 
 @Composable
 fun QRXeroxTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColors else LightColors

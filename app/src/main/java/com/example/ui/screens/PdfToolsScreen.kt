@@ -147,7 +147,7 @@ fun PdfToolsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Brush.horizontalGradient(listOf(Color(0xDC050A18), Color(0x44050A18))))
+                        .background(Brush.horizontalGradient(listOf(Color(0xD91C1917), Color(0x55423611))))
                 )
                 Column(
                     modifier = Modifier
@@ -155,13 +155,13 @@ fun PdfToolsScreen(
                         .padding(18.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    StatusPill("On-Device • Originals Preserved", CyanGlow)
+                    StatusPill("On-Device • Originals Preserved", Color(0xFFFDE047))
                     Column {
                         Text("PDF Studio", style = MaterialTheme.typography.headlineMedium, color = Color.White)
                         Text(
                             "Merge, split, rotate, reorder, delete, compress & convert images to PDF.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFDBEAFE)
+                            color = Color(0xFFFEF9C3)
                         )
                     }
                 }

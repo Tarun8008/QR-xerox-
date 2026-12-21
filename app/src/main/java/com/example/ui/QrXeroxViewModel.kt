@@ -5,7 +5,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.data.QrXeroxRepository
+import com.example.data.QrXeroxDataSource
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.example.model.AuditLog
 import com.example.model.ColorMode
 import com.example.model.NotificationItem
@@ -45,15 +46,22 @@ enum class AppDestination(val label: String) {
 }
 
 class QrXeroxViewModel(
-    private val repository: QrXeroxRepository
+    private val repository: QrXeroxDataSource
 ) : ViewModel() {
+
+    val isCloudBacked: Boolean get() = repository.isCloudBacked
+    val dataSourceLabel: String get() = repository.dataSourceLabel
 
     private fun <T> Flow<T>.toUiStateFlow(tag: String): StateFlow<UiState<T>> =
         this.map<T, UiState<T>> { UiState.Success(it) }
             .catch { error ->
-                if (error is CancellationException) throw error
-                Log.w("QrXeroxVM", "Error in $tag stream", error)
-                emit(UiState.Error(error.message ?: "Unable to load $tag"))
+                val fsError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (fsError == null && error is CancellationException) throw error
+                val rootError = fsError ?: error
+                Log.w("QrXeroxVM", "Error in $tag stream", rootError)
+                emit(UiState.Error(rootError.message ?: "Unable to load $tag"))
             }
             .stateIn(
                 scope = viewModelScope,
@@ -89,7 +97,7 @@ class QrXeroxViewModel(
     private val _isBusy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
 
-    private val _darkMode = MutableStateFlow(true)
+    private val _darkMode = MutableStateFlow(false)
     val darkMode: StateFlow<Boolean> = _darkMode.asStateFlow()
 
     private val _lastCreatedOrder = MutableStateFlow<PrintOrder?>(null)
